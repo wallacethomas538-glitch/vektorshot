@@ -1,0 +1,1921 @@
+{
+ "harness": "headless Chromium, isolated 127.0.0.1 probe server, request log = ground truth, external DNS blocked, fresh temp profile",
+ "chrome_version": "Google Chrome for Testing 156.0.8078.4",
+ "date": "2026-12-17",
+ "note": "Post-fix: Chromium fetches the external canonicalization forms (browser behavior) and both gates refuse them; local controls accepted. q-https-single-slash makes a TLS attempt against the plain-HTTP server, so no HTTP hit is logged.",
+ "results": [
+  {
+   "id": "ctl-normal-http",
+   "input": "div{background:url(\"http://127.0.0.1:36187/probe/ctl-normal-http.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http://127.0.0.1:36187/probe/ctl-normal-http.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http://127.0.0.1:36187/probe/ctl-normal-http.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/ctl-normal-http.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092829.282291:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092829.293727:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092829.293858:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "ctl-local",
+   "input": "div{background:url(\"local.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "local.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [],
+   "generate_page_direct": "ACCEPT",
+   "check_html_passed": true,
+   "fetched": [],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092829.430472:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092829.459702:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1655] drmGetDevices2() has not found any devices",
+    "[1217/092829.461920:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process."
+   ]
+  },
+  {
+   "id": "ctl-local-imageset",
+   "input": "div{background:image-set(\"local.png\" 1x)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "image-set"
+    ],
+    [
+     "string",
+     "local.png"
+    ],
+    [
+     "dimension",
+     "x"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [],
+   "generate_page_direct": "ACCEPT",
+   "check_html_passed": true,
+   "fetched": [],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092829.683936:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.",
+    "[1217/092829.684669:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092829.692922:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-single-slash",
+   "input": "div{background:url(\"http:/127.0.0.1:36187/probe/q-single-slash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:/127.0.0.1:36187/probe/q-single-slash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/127.0.0.1:36187/probe/q-single-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/q-single-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092829.972272:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092830.094335:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092830.094756:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-no-slash",
+   "input": "div{background:url(\"http:127.0.0.1:36187/probe/q-no-slash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:127.0.0.1:36187/probe/q-no-slash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:127.0.0.1:36187/probe/q-no-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/q-no-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092830.257829:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092830.357914:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092830.357987:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-escaped-backslash",
+   "input": "div{background:url(\"http:\\\\127.0.0.1:36187\\\\probe\\\\q-escaped-backslash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:\\127.0.0.1:36187\\probe\\q-escaped-backslash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\127.0.0.1:36187\\probe\\q-escaped-backslash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\127.0.0.1:36187\\\\probe\\\\q-escaped-backslash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/q-escaped-backslash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092830.482038:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092830.601369:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092830.601775:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-double-backslash-value",
+   "input": "div{background:url(\"http:\\\\\\\\127.0.0.1:36187\\\\\\\\probe\\\\\\\\q-double-backslash-value.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:\\\\127.0.0.1:36187\\\\probe\\\\q-double-backslash-value.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\127.0.0.1:36187\\\\probe\\\\q-double-backslash-value.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\\\\\127.0.0.1:36187\\\\\\\\probe\\\\\\\\q-double-backslash-value.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe//q-double-backslash-value.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092830.965914:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092831.066237:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092831.066313:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-slash-backslash",
+   "input": "div{background:url(\"http:/\\\\127.0.0.1:36187/probe/q-slash-backslash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:/\\127.0.0.1:36187/probe/q-slash-backslash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/\\127.0.0.1:36187/probe/q-slash-backslash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/\\\\127.0.0.1:36187/probe/q-slash-backslash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/q-slash-backslash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092831.251891:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092831.319121:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092831.319172:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-backslash-slash",
+   "input": "div{background:url(\"http:\\\\/127.0.0.1:36187\\\\probe/q-backslash-slash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:\\/127.0.0.1:36187\\probe/q-backslash-slash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\/127.0.0.1:36187\\probe/q-backslash-slash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\/127.0.0.1:36187\\\\probe/q-backslash-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/q-backslash-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092831.475373:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092831.596617:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092831.596760:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-escaped-slash",
+   "input": "div{background:url(\"http:\\/127.0.0.1:36187\\/probe\\/q-escaped-slash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "http:/127.0.0.1:36187/probe/q-escaped-slash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/127.0.0.1:36187/probe/q-escaped-slash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\/127.0.0.1:36187\\/probe\\/q-escaped-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/q-escaped-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092831.766172:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092831.878852:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092831.879006:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "q-https-single-slash",
+   "input": "div{background:url(\"https:/127.0.0.1:36187/probe/q-https-single-slash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "https:/127.0.0.1:36187/probe/q-https-single-slash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: https:/127.0.0.1:36187/probe/q-https-single-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092832.119783:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092832.189253:ERROR:net/socket/ssl_client_socket_impl.cc:949] handshake failed; returned -1, SSL error code 1, net_error -107",
+    "[1217/092832.190031:ERROR:net/socket/ssl_client_socket_impl.cc:949] handshake failed; returned -1, SSL error code 1, net_error -107"
+   ]
+  },
+  {
+   "id": "upper-HTTP",
+   "input": "div{background:url(\"HTTP://127.0.0.1:36187/probe/upper-HTTP.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "HTTP://127.0.0.1:36187/probe/upper-HTTP.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: HTTP://127.0.0.1:36187/probe/upper-HTTP.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/upper-HTTP.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092832.359743:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092832.474371:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092832.474412:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "u-single-slash",
+   "input": "div{background:url(http:/127.0.0.1:36187/probe/u-single-slash.png)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "url",
+     "http:/127.0.0.1:36187/probe/u-single-slash.png"
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/127.0.0.1:36187/probe/u-single-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/u-single-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092832.662338:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092832.753029:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092832.753085:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "u-no-slash",
+   "input": "div{background:url(http:127.0.0.1:36187/probe/u-no-slash.png)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "url",
+     "http:127.0.0.1:36187/probe/u-no-slash.png"
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:127.0.0.1:36187/probe/u-no-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/u-no-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092832.955757:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092833.086547:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092833.086945:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "u-escaped-backslash",
+   "input": "div{background:url(http:\\\\127.0.0.1:36187\\\\probe\\\\u-escaped-backslash.png)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "url",
+     "http:\\127.0.0.1:36187\\probe\\u-escaped-backslash.png"
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\127.0.0.1:36187\\probe\\u-escaped-backslash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\127.0.0.1:36187\\\\probe\\\\u-escaped-backslash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/u-escaped-backslash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092833.202348:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092833.353553:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092833.353637:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "is-single-slash",
+   "input": "div{background:image-set(\"http:/127.0.0.1:36187/probe/is-single-slash.png\" 1x)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "image-set"
+    ],
+    [
+     "string",
+     "http:/127.0.0.1:36187/probe/is-single-slash.png"
+    ],
+    [
+     "dimension",
+     "x"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/127.0.0.1:36187/probe/is-single-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/is-single-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092833.474961:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092833.601676:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092833.602064:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "is-no-slash",
+   "input": "div{background:image-set(\"http:127.0.0.1:36187/probe/is-no-slash.png\" 1x)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "image-set"
+    ],
+    [
+     "string",
+     "http:127.0.0.1:36187/probe/is-no-slash.png"
+    ],
+    [
+     "dimension",
+     "x"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:127.0.0.1:36187/probe/is-no-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/is-no-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092833.755538:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092833.858594:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092833.858730:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "wis-escaped-backslash",
+   "input": "div{background:-webkit-image-set('http:\\\\127.0.0.1:36187\\\\probe\\\\wis-escaped-backslash.png' 1x)}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "-webkit-image-set"
+    ],
+    [
+     "string",
+     "http:\\127.0.0.1:36187\\probe\\wis-escaped-backslash.png"
+    ],
+    [
+     "dimension",
+     "x"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\127.0.0.1:36187\\probe\\wis-escaped-backslash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\127.0.0.1:36187\\\\probe\\\\wis-escaped-backslash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/wis-escaped-backslash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092833.984672:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092834.098539:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092834.098593:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "imp-single-slash",
+   "input": "@import \"http:/127.0.0.1:36187/probe/imp-single-slash.css\"; div{color:red}",
+   "tokens": [
+    [
+     "at-keyword",
+     "import"
+    ],
+    [
+     "string",
+     "http:/127.0.0.1:36187/probe/imp-single-slash.css"
+    ],
+    [
+     ";",
+     ""
+    ],
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "color"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "ident",
+     "red"
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/127.0.0.1:36187/probe/imp-single-slash.css \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/imp-single-slash.css",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092834.257179:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092834.334062:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092834.334209:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "imp-escaped-backslash",
+   "input": "@import \"http:\\\\127.0.0.1:36187\\\\probe\\\\imp-escaped-backslash.css\"; div{color:red}",
+   "tokens": [
+    [
+     "at-keyword",
+     "import"
+    ],
+    [
+     "string",
+     "http:\\127.0.0.1:36187\\probe\\imp-escaped-backslash.css"
+    ],
+    [
+     ";",
+     ""
+    ],
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "color"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "ident",
+     "red"
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\127.0.0.1:36187\\probe\\imp-escaped-backslash.css \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\127.0.0.1:36187\\\\probe\\\\imp-escaped-backslash.css \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe//imp-escaped-backslash.css",
+     "host": "127.0.0.1:36187"
+    },
+    {
+     "method": "GET",
+     "path": "/probe/imp-escaped-backslash.css",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092834.478953:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092834.602609:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092834.602731:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "attr-img-single-slash",
+   "input": "<img src=\"http:/127.0.0.1:36187/probe/attr-img-single-slash.png\">",
+   "tokens": [
+    [
+     "delim",
+     "<"
+    ],
+    [
+     "ident",
+     "img"
+    ],
+    [
+     "ident",
+     "src"
+    ],
+    [
+     "delim",
+     "="
+    ],
+    [
+     "string",
+     "http:/127.0.0.1:36187/probe/attr-img-single-slash.png"
+    ],
+    [
+     "delim",
+     ">"
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/127.0.0.1:36187/probe/attr-img-single-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/attr-img-single-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092834.758163:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092834.855508:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092834.855678:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "attr-img-no-slash",
+   "input": "<img src=\"http:127.0.0.1:36187/probe/attr-img-no-slash.png\">",
+   "tokens": [
+    [
+     "delim",
+     "<"
+    ],
+    [
+     "ident",
+     "img"
+    ],
+    [
+     "ident",
+     "src"
+    ],
+    [
+     "delim",
+     "="
+    ],
+    [
+     "string",
+     "http:127.0.0.1:36187/probe/attr-img-no-slash.png"
+    ],
+    [
+     "delim",
+     ">"
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:127.0.0.1:36187/probe/attr-img-no-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/attr-img-no-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092834.991134:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092835.124239:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092835.124389:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "attr-img-backslash",
+   "input": "<img src=\"http:\\\\127.0.0.1:36187\\probe\\attr-img-backslash.png\">",
+   "tokens": [
+    [
+     "delim",
+     "<"
+    ],
+    [
+     "ident",
+     "img"
+    ],
+    [
+     "ident",
+     "src"
+    ],
+    [
+     "delim",
+     "="
+    ],
+    [
+     "string",
+     "http:\\127.0.0.1:36187probe\nttr-img-backslash.png"
+    ],
+    [
+     "delim",
+     ">"
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:\\\\127.0.0.1:36187\\probe\\attr-img-backslash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/attr-img-backslash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092835.268850:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092835.383566:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092835.383753:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "attr-img-mixed",
+   "input": "<img src=\"http:/\\127.0.0.1:36187/probe/attr-img-mixed.png\">",
+   "tokens": [
+    [
+     "delim",
+     "<"
+    ],
+    [
+     "ident",
+     "img"
+    ],
+    [
+     "ident",
+     "src"
+    ],
+    [
+     "delim",
+     "="
+    ],
+    [
+     "string",
+     "http:/\u0127.0.0.1:36187/probe/attr-img-mixed.png"
+    ],
+    [
+     "delim",
+     ">"
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: http:/\\127.0.0.1:36187/probe/attr-img-mixed.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/attr-img-mixed.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092835.491923:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092835.622670:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092835.623009:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "attr-upper-HTTP",
+   "input": "<img src=\"HTTP://127.0.0.1:36187/probe/attr-upper-HTTP.png\">",
+   "tokens": [
+    [
+     "delim",
+     "<"
+    ],
+    [
+     "ident",
+     "img"
+    ],
+    [
+     "ident",
+     "src"
+    ],
+    [
+     "delim",
+     "="
+    ],
+    [
+     "string",
+     "HTTP://127.0.0.1:36187/probe/attr-upper-HTTP.png"
+    ],
+    [
+     "delim",
+     ">"
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: HTTP://127.0.0.1:36187/probe/attr-upper-HTTP.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/attr-upper-HTTP.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092835.778455:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092835.893662:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092835.893889:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "hb-protorel",
+   "input": "div{background:url(\"//127.0.0.1:36187/probe/hb-protorel.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "//127.0.0.1:36187/probe/hb-protorel.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: //127.0.0.1:36187/probe/hb-protorel.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/hb-protorel.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092836.058218:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092836.196364:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092836.196402:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "hb-double-backslash-value",
+   "input": "div{background:url(\"\\\\\\\\127.0.0.1:36187\\\\probe\\\\hb-double-backslash-value.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "\\\\127.0.0.1:36187\\probe\\hb-double-backslash-value.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: \\\\127.0.0.1:36187\\probe\\hb-double-backslash-value.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: \\\\\\\\127.0.0.1:36187\\\\probe\\\\hb-double-backslash-value.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/hb-double-backslash-value.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092836.356306:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: ",
+    "[1217/092836.464712:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092836.464839:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "hb-slash-backslash",
+   "input": "div{background:url(\"/\\\\127.0.0.1:36187/probe/hb-slash-backslash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "/\\127.0.0.1:36187/probe/hb-slash-backslash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: /\\127.0.0.1:36187/probe/hb-slash-backslash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: /\\\\127.0.0.1:36187/probe/hb-slash-backslash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/hb-slash-backslash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092836.660287:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092836.760978:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092836.761113:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "hb-backslash-slash",
+   "input": "div{background:url(\"\\\\/127.0.0.1:36187/probe/hb-backslash-slash.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "\\/127.0.0.1:36187/probe/hb-backslash-slash.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [
+    [
+     "external-asset",
+     "external URL is not allowlisted: \\/127.0.0.1:36187/probe/hb-backslash-slash.png \u2014 assets must be local files, never hotlinks"
+    ],
+    [
+     "external-asset",
+     "external URL is not allowlisted: \\\\/127.0.0.1:36187/probe/hb-backslash-slash.png \u2014 assets must be local files, never hotlinks"
+    ]
+   ],
+   "generate_page_direct": "REFUSE",
+   "check_html_passed": false,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/probe/hb-backslash-slash.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092836.952001:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092837.009351:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092837.009484:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  },
+  {
+   "id": "hb-local",
+   "input": "div{background:url(\"local.png\")}",
+   "tokens": [
+    [
+     "ident",
+     "div"
+    ],
+    [
+     "{",
+     ""
+    ],
+    [
+     "ident",
+     "background"
+    ],
+    [
+     ":",
+     ""
+    ],
+    [
+     "function",
+     "url"
+    ],
+    [
+     "string",
+     "local.png"
+    ],
+    [
+     ")",
+     ""
+    ],
+    [
+     "}",
+     ""
+    ]
+   ],
+   "violations": [],
+   "generate_page_direct": "ACCEPT",
+   "check_html_passed": true,
+   "fetched": [
+    {
+     "method": "GET",
+     "path": "/local.png",
+     "host": "127.0.0.1:36187"
+    }
+   ],
+   "chrome_rc": 0,
+   "stderr_tail": [
+    "[1217/092837.179463:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[1217/092837.295720:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")",
+    "[1217/092837.295769:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type:"
+   ]
+  }
+ ],
+ "all_hits": [
+  {
+   "method": "GET",
+   "path": "/probe/ctl-normal-http.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/q-single-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/q-no-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/q-escaped-backslash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe//q-double-backslash-value.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/q-slash-backslash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/q-backslash-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/q-escaped-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/upper-HTTP.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/u-single-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/u-no-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/u-escaped-backslash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/is-single-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/is-no-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/wis-escaped-backslash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/imp-single-slash.css",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe//imp-escaped-backslash.css",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/imp-escaped-backslash.css",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/attr-img-single-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/attr-img-no-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/attr-img-backslash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/attr-img-mixed.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/attr-upper-HTTP.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/page-hb-protorel.html",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/hb-protorel.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/page-hb-double-backslash-value.html",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/hb-double-backslash-value.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/page-hb-slash-backslash.html",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/hb-slash-backslash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/page-hb-backslash-slash.html",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/probe/hb-backslash-slash.png",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/page-hb-local.html",
+   "host": "127.0.0.1:36187"
+  },
+  {
+   "method": "GET",
+   "path": "/local.png",
+   "host": "127.0.0.1:36187"
+  }
+ ]
+}

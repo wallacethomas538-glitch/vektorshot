@@ -1,0 +1,45 @@
+{
+ "date": "2026-12-17",
+ "browser": "Google Chrome for Testing 156.0.8078.4 (chromium headless shell, playwright cache chromium_headless_shell-1248)",
+ "method": "actual browser: local HTTP probe server, one page per case, request log is ground truth; positive controls fetched",
+ "script": "browser_probe.py",
+ "fetched": {
+  "pos-url": [
+   "/probe/pos-url.png"
+  ],
+  "pos-import-string": [
+   "/probe/pos-import.css"
+  ],
+  "pos-import-comment-before-url": [
+   "/probe/pos-import-comment.css"
+  ],
+  "pos-import-comment-before-string": [
+   "/probe/pos-import-comment-string.css"
+  ],
+  "pos-bg-comment-url": [
+   "/probe/pos-bg-comment.png"
+  ],
+  "pos-url-quoted-comment-after": [
+   "/probe/pos-quoted-comment.png"
+  ],
+  "pos-url-unquoted-comment-literal": [
+   "/probe/pos-literal.png/**/"
+  ],
+  "u-comment-rl": [],
+  "at-im-comment-port-string": [],
+  "at-im-comment-port-url": [],
+  "url-comment-paren": [],
+  "import-url-comment-paren": [],
+  "at-comment-import": [],
+  "url-paren-comment-inside": [],
+  "url-paren-comment-quoted": [],
+  "comment-hides-url": [],
+  "style-attr-u-comment-rl": []
+ },
+ "conclusions": [
+  "u/**/rl(...), @im/**/port, url/**/(...) fetch nothing: a CSS comment separates identifiers (CSS Syntax 3).",
+  "Comments between tokens fetch: @import/**/url(x), @import/**/\"x\", background:/**/url(x), url(\"x\"/**/) .",
+  "url(\"https://evil\"/**/) was ACCEPTED by both gates on followup-3 7836b88 (negative control) and is refused after this fix.",
+  "Inside an unquoted url token /* is literal: url(x.png/**/) fetched x.png/**/ . url(/**/x.png) fetched nothing."
+ ]
+}
