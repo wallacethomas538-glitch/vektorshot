@@ -439,8 +439,6 @@ def _check_resource_url(attr, url, violations):
     path/query/fragment) and passes.
     """
     url = _URL_CONTROLS.sub("", (url or "").strip())
-    if url == TAILWIND_CDN:
-        return
     lowered = url.lower()
     if lowered.startswith(("javascript:", "vbscript:")):
         if attr == "href":
@@ -630,7 +628,34 @@ def scan_direct_violations(html_doc: str) -> list:
                            "inline event handler (onclick etc.) found — "
                            "generated pages must not run inline scripts"))
     # --- resource URLs ---
+    # Finding F3: the exact Tailwind CDN URL is authorized only as the
+    # sole src attribute of a validated, empty, closed <script> tag —
+    # never in href, <img src>, srcset, CSS url(), image-set(),
+    # @import, inline style, or meta refresh.
+    authorized_script_src_spans = set()
+    escaped_cdn = re.escape(TAILWIND_CDN)
+    exact_tailwind_open = re.compile(
+        rf'<script\s+src\s*=\s*(?:"{escaped_cdn}"|\x27{escaped_cdn}\x27|{escaped_cdn})\s*>',
+        re.IGNORECASE)
+    for open_match in _SCRIPT_OPEN.finditer(decoded):
+        tag = open_match.group(0)
+        if not exact_tailwind_open.fullmatch(tag):
+            continue
+        close_match = _SCRIPT_CLOSE.search(decoded, open_match.end())
+        if close_match is None:
+            continue
+        if decoded[open_match.end():close_match.start()].strip():
+            continue
+        src_match = _SCRIPT_SRC.search(tag)
+        if src_match:
+            authorized_script_src_spans.add(
+                (open_match.start() + src_match.start(),
+                 open_match.start() + src_match.end()))
     for match in _RESOURCE_URL_ATTRS.finditer(decoded):
+        if (match.group("attr").lower() == "src"
+                and _attr_value(match) == TAILWIND_CDN
+                and (match.start(), match.end()) in authorized_script_src_spans):
+            continue
         _check_resource_url(match.group("attr").lower(),
                             _attr_value(match), violations)
     for match in _SRCSET_ATTR.finditer(decoded):
