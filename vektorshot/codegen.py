@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import html
 import re
+from html.parser import HTMLParser
 
 from .css_syntax import strip_css_comments, tokenize_css
 from .models import BRAND, GeneratedPage, LayoutDescription
@@ -220,7 +221,12 @@ _SRCSET_ATTR = re.compile(
 # fetching in isolated Chromium; ping is a click beacon). Each
 # pattern is element-scoped with a word boundary before the
 # attribute name, so a generic data= or metadata= on other elements
-# is NOT refused by this rule.
+# is NOT refused by this rule. These regexes are backstops only:
+# their [^>]*? element bridge cannot cross a ">" inside a quoted
+# attribute value (Big Chat Finding F4, Dec 17, 2026 -- a quoted
+# title="a > b" before poster= blinded them while Chromium still
+# fetched), so _scan_adjacent_attrs_html below re-checks the same
+# attributes with a real HTML tokenizer.
 _ATTR_VALUE = r"""(?:\"(?P<dq>[^\"]*)\"|'(?P<sq>[^']*)'|(?P<bare>[^\s>]+))"""
 _VIDEO_POSTER_ATTR = re.compile(
     r"<video\b[^>]*?(?<![\w-])poster\s*=\s*" + _ATTR_VALUE,
@@ -495,6 +501,88 @@ def _check_resource_url(attr, url, violations):
                            "never hotlinks"))
 
 
+# Adjacent attributes by element, for the HTML-tokenizer scan.
+# The label is what _check_resource_url reports; "object data"
+# matches the regex backstop's label so identical findings dedupe.
+_ADJACENT_ATTRS = {
+    "video": ("poster", "poster"),
+    "object": ("data", "object data"),
+    "body": ("background", "background"),
+    "table": ("background", "background"),
+    "td": ("background", "background"),
+    "th": ("background", "background"),
+    "a": ("ping", "ping"),
+    "area": ("ping", "ping"),
+}
+
+# Elements whose content a browser treats as text, not markup:
+# a "<video poster=...>" inside <textarea>/<title> (RCDATA) or
+# after <plaintext> never becomes an element and never fetches,
+# so the tokenizer scan ignores start tags inside them.
+# (HTMLParser already treats <script>/<style> content as CDATA.)
+_TEXT_CONTENT_ELEMENTS = frozenset(("textarea", "title", "plaintext"))
+
+
+class _AdjacentAttrParser(HTMLParser):
+    """Collect adjacent resource attributes the way a browser
+    tokenizes tags: a ">" inside a quoted attribute value is data,
+    not the end of the tag (Finding F4). Duplicate attributes are
+    all reported and all checked -- browsers use the first, but
+    refusing on any external occurrence is the safe direction."""
+
+    def __init__(self, violations):
+        super().__init__(convert_charrefs=False)
+        self._violations = violations
+        self._text_element = None
+
+    def handle_starttag(self, tag, attrs):
+        if self._text_element is not None:
+            return
+        if tag in _TEXT_CONTENT_ELEMENTS:
+            self._text_element = tag
+            return
+        wanted = _ADJACENT_ATTRS.get(tag)
+        if wanted is None:
+            return
+        attr_name, label = wanted
+        for name, value in attrs:
+            if name != attr_name or value is None:
+                continue
+            if attr_name == "ping":
+                # ping takes a space-separated list of URLs.
+                for candidate in value.split():
+                    _check_resource_url(label, candidate,
+                                        self._violations)
+            else:
+                _check_resource_url(label, value, self._violations)
+
+    def handle_endtag(self, tag):
+        if tag == self._text_element and tag != "plaintext":
+            self._text_element = None
+
+
+def _scan_adjacent_attrs_html(decoded, violations):
+    """HTML-tokenizer scan of the adjacent resource attributes.
+
+    Runs on the already entity-decoded document, like every other
+    attribute check. HTMLParser also unescapes attribute values,
+    which would decode a second time ("&amp;#104;ttps:" arrived
+    here as "&#104;ttps:" and must stay a harmless literal, not
+    become "https:"), so "&" is re-escaped before feeding: the
+    parser's unescape then restores exactly the decoded values,
+    one decode total, matching the browser. A parser failure is
+    a violation, never a silent pass.
+    """
+    parser = _AdjacentAttrParser(violations)
+    try:
+        parser.feed(decoded.replace("&", "&amp;"))
+        parser.close()
+    except Exception:
+        violations.append(("unparseable-html",
+                           "generated page could not be parsed as "
+                           "HTML — refusing rather than guessing"))
+
+
 def _scan_css_tokens(css_text, violations):
     """Token-level CSS scan (css_syntax.tokenize_css, CSS Syntax 3).
 
@@ -696,6 +784,12 @@ def scan_direct_violations(html_doc: str) -> list:
         # ping takes a space-separated list of URLs.
         for candidate in _attr_value(match).split():
             _check_resource_url("ping", candidate, violations)
+    # Finding F4: the regex bridges above stop at a quoted ">", so
+    # re-check the same attributes with an HTML tokenizer. The
+    # regexes stay as backstops for spellings the tokenizer reads
+    # differently (e.g. <video/poster=...>); identical findings
+    # dedupe at the end of this function.
+    _scan_adjacent_attrs_html(decoded, violations)
     # --- CSS url() and @import in style attributes and <style> blocks ---
     # CSS text is escape-decoded first: browsers decode CSS escapes
     # while tokenizing CSS, so "url(\\6a avascript:...)" is
