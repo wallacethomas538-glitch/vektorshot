@@ -399,6 +399,17 @@ def _attr_value(match):
     return ""
 
 
+# A URL scheme, per WHATWG URL syntax: ALPHA *( ALPHA / DIGIT / "+" /
+# "-" / "." ) followed by ":". Anything matching this is an absolute
+# URL with that scheme, however the slashes after it are spelled.
+_URL_SCHEME = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*):")
+
+# Schemes whose URLs name a network/file resource. Refused as
+# external assets in every spelling Chromium canonicalizes to them.
+_EXTERNAL_SCHEMES = frozenset(
+    ("http", "https", "ws", "wss", "ftp", "file"))
+
+
 def _check_resource_url(attr, url, violations):
     """One resource URL against the gates. Appends (code, message).
 
@@ -406,8 +417,30 @@ def _check_resource_url(attr, url, violations):
     the decoded copy). C0 controls and spaces are stripped before
     the scheme check, matching how browsers treat them in URLs
     (tab/LF/CR are dropped; leading controls/spaces are stripped).
+
+    Canonicalization (Dec 17, 2026, Big Chat finding): Chromium's
+    WHATWG URL parser lowercases the scheme, treats a backslash as
+    a slash for special schemes, and tolerates a missing, single,
+    or mixed slash run after the scheme -- "http:/host/x",
+    "http:host/x", the backslash spellings and "HTTP://host/x" all
+    fetch http://host/x (verified against an isolated localhost
+    probe server; see verification/url-canonicalization/). The
+    decision therefore never depends on the slash spelling: any
+    URL with a scheme is refused, except the one exact allowlisted
+    Tailwind CDN URL. That is deny-by-default for schemes --
+    mailto:, tel:, blob:, about: and kin are refused too (no
+    existing test or generated page needs them; a screenshot
+    rebuild has no business emitting them). Scheme-relative URLs
+    are refused when the first two characters are any mix of slash
+    and backslash, matching what Chromium fetches under an
+    http(s) base. What remains -- no scheme, not scheme-relative
+    -- is a local reference ("local.png", "./", "../",
+    "/local.png", "#fragment", "?query", a colon later in the
+    path/query/fragment) and passes.
     """
     url = _URL_CONTROLS.sub("", (url or "").strip())
+    if url == TAILWIND_CDN:
+        return
     lowered = url.lower()
     if lowered.startswith(("javascript:", "vbscript:")):
         if attr == "href":
@@ -422,13 +455,23 @@ def _check_resource_url(attr, url, violations):
         violations.append(("unsafe-url-scheme",
                            f"unsafe URL scheme in {attr}: {url}"))
         return
-    if url.startswith(("http://", "https://", "//")):
-        base = url.split("?", 1)[0].rstrip("/")
-        if base not in (TAILWIND_CDN,) and url != TAILWIND_CDN:
+    scheme_match = _URL_SCHEME.match(url)
+    if scheme_match:
+        scheme = scheme_match.group(1).lower()
+        if scheme in _EXTERNAL_SCHEMES:
             violations.append(("external-asset",
                                "external URL is not allowlisted: "
                                f"{url} — assets must be local files, "
                                "never hotlinks"))
+        else:
+            violations.append(("unsafe-url-scheme",
+                               f"unsafe URL scheme in {attr}: {url}"))
+        return
+    if len(url) >= 2 and url[0] in "/\\" and url[1] in "/\\":
+        violations.append(("external-asset",
+                           "external URL is not allowlisted: "
+                           f"{url} — assets must be local files, "
+                           "never hotlinks"))
 
 
 def _scan_css_tokens(css_text, violations):
