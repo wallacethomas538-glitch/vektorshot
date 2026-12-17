@@ -10,7 +10,8 @@ non-allowlisted external URLs (Tailwind CDN only), no inline
 ``<script>`` blocks (only the exact Tailwind CDN script tag is
 allowed), and validated resource URLs in ``src``, ``href``,
 ``action``, ``formaction``, and ``srcset`` (quoted or unquoted),
-CSS ``url()``, CSS ``@import``, and meta-refresh URLs. Attribute
+CSS ``url()``, CSS ``@import``, string-URL image functions
+(``image-set()`` and kin), and meta-refresh URLs. Attribute
 values are checked after HTML character references are decoded once,
 so encoded spellings such as "jav&#x61;script:" are caught; tag
 names are not decoded, because browsers do not decode them either.
@@ -243,6 +244,33 @@ _CSS_IMPORT = re.compile(
     r"""|"(?P<dq2>[^"]*)"|'(?P<sq2>[^']*)')""",
     re.IGNORECASE | re.DOTALL)
 
+# CSS functions whose argument can be a bare string URL, no url()
+# needed: image-set() / -webkit-image-set() fetch the string in
+# Chromium (verified against a local probe server, Dec 17, 2026;
+# see verification/css-image-set/). cross-fade() /
+# -webkit-cross-fade(), image(), element(), and the @font-face
+# src() function fetched nothing as bare strings in Chromium, but
+# their string argument is a URL in the specs (CSS Images 3/4,
+# CSS Fonts 4), so external/unsafe strings in them are refused as
+# defense in depth, the same policy as comment-split keywords.
+# Safe local strings pass. paint() / attr() take no URL string
+# and are not scanned.
+_CSS_STRING_URL_FUNCTIONS = frozenset({
+    "image-set", "-webkit-image-set",
+    "cross-fade", "-webkit-cross-fade",
+    "image", "element", "src",
+})
+
+# Regex backstop for the same functions (malformed style
+# attributes and whole-document scan, mirroring _CSS_URL): the
+# first quoted string inside the parentheses. The token scan is
+# primary and sees every string argument at any nesting depth.
+_CSS_STRING_URL_FN = re.compile(
+    r"""(?<![\w-])(?P<fn>image-set|-webkit-image-set|cross-fade"""
+    r"""|-webkit-cross-fade|image|element|src)\s*\([^)]*?"""
+    r"""(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)')""",
+    re.IGNORECASE | re.DOTALL)
+
 # CSS text lives in style attributes (quoted or unquoted) and in
 # <style> blocks. The block body runs to the first </style> or to
 # the end of the document (an unclosed <style> swallows the rest).
@@ -408,7 +436,10 @@ def _scan_css_tokens(css_text, violations):
 
     This is the primary CSS check: it sees what a browser's
     tokenizer sees. A url token's value, the string argument of a
-    url( function token, and the string / url / url( argument of an
+    url( function token, every string argument of a string-URL
+    image function (image-set() and kin -- Chromium fetches
+    image-set("https://evil/x.png" 1x) with no url() anywhere),
+    and the string / url / url( argument of an
     @import at-keyword are checked as resource URLs. Comments
     produce no token, so url("https://evil"/**/) is function +
     string + ")" here and is refused (Chromium fetches it; the
@@ -431,6 +462,34 @@ def _scan_css_tokens(css_text, violations):
             if idx + 1 < len(tokens) and tokens[idx + 1].kind == "string":
                 _check_resource_url("css url()", tokens[idx + 1].value,
                                     violations)
+        elif (token.kind == "function"
+              and token.value.lower() in _CSS_STRING_URL_FUNCTIONS):
+            # image-set("https://evil/x.png" 1x) fetches with no
+            # url() anywhere. Every string argument inside the
+            # parentheses, at any nesting depth, is checked as a
+            # resource URL: image-set candidates beyond the first
+            # (a 2x candidate fetches on other displays), nested
+            # image-set() inside cross-fade(), and so on. A string
+            # right after a nested url( is already checked as a
+            # css url() above, so it is not reported twice. Local
+            # strings -- image-set("local.png" 1x),
+            # type("image/png") -- pass.
+            name = token.value.lower()
+            depth = 1
+            prev = token
+            for inner in tokens[idx + 1:]:
+                if inner.kind in ("function", "("):
+                    depth += 1
+                elif inner.kind == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                elif inner.kind == "string" and not (
+                        prev.kind == "function"
+                        and prev.value.lower() == "url"):
+                    _check_resource_url(f"css {name}()", inner.value,
+                                        violations)
+                prev = inner
         elif (token.kind == "at-keyword"
               and token.value.lower() == "import"):
             if idx + 1 >= len(tokens):
@@ -571,6 +630,10 @@ def scan_direct_violations(html_doc: str) -> list:
             for match in _CSS_IMPORT.finditer(normalized):
                 _check_resource_url("css @import", _attr_value(match),
                                     violations)
+            for match in _CSS_STRING_URL_FN.finditer(normalized):
+                _check_resource_url(
+                    f"css {match.group('fn').lower()}()",
+                    _attr_value(match), violations)
     # Backstop: the whole-document url() scan from follow-up 2, run
     # on both the decoded text and the CSS-normalized text, for both
     # url() and @import. Segment extraction follows HTML attribute
@@ -593,6 +656,10 @@ def scan_direct_violations(html_doc: str) -> list:
         for match in _CSS_IMPORT.finditer(haystack):
             _check_resource_url("css @import", _attr_value(match),
                                 violations)
+        for match in _CSS_STRING_URL_FN.finditer(haystack):
+            _check_resource_url(
+                f"css {match.group('fn').lower()}()",
+                _attr_value(match), violations)
     # --- <meta http-equiv="refresh" content="0;url=..."> ---
     for tag_match in _META_TAG.finditer(decoded):
         tag = tag_match.group(0)

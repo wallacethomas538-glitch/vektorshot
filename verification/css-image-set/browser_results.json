@@ -1,0 +1,30 @@
+{
+ "harness": "headless Chromium (Playwright chromium_headless_shell-1248), local HTTP probe server, request log = ground truth",
+ "date": "2026-12-17",
+ "note": "Positive controls fetched. image-set/-webkit-image-set bare strings fetch; cross-fade/-webkit-cross-fade/image()/element()/@font-face src() bare strings fetched nothing in Chromium (refused external anyway, defense in depth). -webkit-cross-fade(url,url,50%) fetched in a follow-up probe and was already gated via url tokens. image-set 2x-only candidate not fetched at 1x DPR, still refused.",
+ "results": {
+  "pos-url": [
+   "/probe/pos-url.png"
+  ],
+  "pos-image-set-string": [
+   "/probe/pos-image-set.png"
+  ],
+  "pos-webkit-image-set-string": [
+   "/probe/pos-webkit-image-set.png"
+  ],
+  "pos-image-set-url": [
+   "/probe/pos-image-set-url.png"
+  ],
+  "cross-fade-string": [],
+  "webkit-cross-fade-string": [],
+  "image-fn-string": [],
+  "element-string": [],
+  "fontface-src-string": [],
+  "fontface-src-fn-string": [],
+  "image-set-comment-split": [],
+  "image-set-type-string": [
+   "/probe/typed.png"
+  ],
+  "local-image-set-string": []
+ }
+}
