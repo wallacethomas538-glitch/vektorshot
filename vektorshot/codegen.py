@@ -214,6 +214,26 @@ _RESOURCE_URL_ATTRS = re.compile(
 _SRCSET_ATTR = re.compile(
     r"""srcset\s*=\s*(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^\s>]+))""",
     re.IGNORECASE)
+# Adjacent resource attributes (Gemini finding, Dec 17, 2026):
+# <video poster>, background= on body/table/td/th, <object data>,
+# and ping= on a/area all fetch (poster/background/object verified
+# fetching in isolated Chromium; ping is a click beacon). Each
+# pattern is element-scoped with a word boundary before the
+# attribute name, so a generic data= or metadata= on other elements
+# is NOT refused by this rule.
+_ATTR_VALUE = r"""(?:\"(?P<dq>[^\"]*)\"|'(?P<sq>[^']*)'|(?P<bare>[^\s>]+))"""
+_VIDEO_POSTER_ATTR = re.compile(
+    r"<video\b[^>]*?(?<![\w-])poster\s*=\s*" + _ATTR_VALUE,
+    re.IGNORECASE)
+_BACKGROUND_ATTR = re.compile(
+    r"<(?:body|table|td|th)\b[^>]*?(?<![\w-])background\s*=\s*"
+    + _ATTR_VALUE, re.IGNORECASE)
+_OBJECT_DATA_ATTR = re.compile(
+    r"<object\b[^>]*?(?<![\w-])data\s*=\s*" + _ATTR_VALUE,
+    re.IGNORECASE)
+_PING_ATTR = re.compile(
+    r"<(?:a|area)\b[^>]*?(?<![\w-])ping\s*=\s*" + _ATTR_VALUE,
+    re.IGNORECASE)
 
 # CSS url(...) in style attributes and <style> blocks: quoted,
 # single-quoted, or unquoted. The unquoted form stops at the first
@@ -382,7 +402,10 @@ _META_REFRESH_URL = re.compile(
 _DQ_VALUE = re.compile(r'"[^"]*"')
 _SQ_VALUE = re.compile(r"'[^']*'")
 _BARE_VALUE = re.compile(r"=\s*[^\"'\s>]+")
-_URL_CONTROLS = re.compile(r"[\x00-\x20]")
+# U+FEFF included: a BOM-prefixed URL passed both gates before
+# (Gemini finding, Dec 17, 2026). It did not fetch in Chromium, so
+# this is defense in depth; stripping it exposes the real scheme.
+_URL_CONTROLS = re.compile(r"[\x00-\x20\ufeff]")
 
 
 def _attr_value(match):
@@ -663,6 +686,16 @@ def scan_direct_violations(html_doc: str) -> list:
             parts = candidate.strip().split()
             if parts:
                 _check_resource_url("srcset", parts[0], violations)
+    # --- adjacent resource attributes (element-scoped) ---
+    for pattern, attr in ((_VIDEO_POSTER_ATTR, "poster"),
+                          (_BACKGROUND_ATTR, "background"),
+                          (_OBJECT_DATA_ATTR, "object data")):
+        for match in pattern.finditer(decoded):
+            _check_resource_url(attr, _attr_value(match), violations)
+    for match in _PING_ATTR.finditer(decoded):
+        # ping takes a space-separated list of URLs.
+        for candidate in _attr_value(match).split():
+            _check_resource_url("ping", candidate, violations)
     # --- CSS url() and @import in style attributes and <style> blocks ---
     # CSS text is escape-decoded first: browsers decode CSS escapes
     # while tokenizing CSS, so "url(\\6a avascript:...)" is
