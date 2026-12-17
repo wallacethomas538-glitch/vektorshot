@@ -14,10 +14,16 @@ CSS ``url()``, CSS ``@import``, and meta-refresh URLs. Attribute
 values are checked after HTML character references are decoded once,
 so encoded spellings such as "jav&#x61;script:" are caught; tag
 names are not decoded, because browsers do not decode them either.
-CSS text (style attributes and <style> blocks) is checked after CSS
-escape sequences are decoded once, so "url(\\6a avascript:...)" is
-caught as javascript:; the url() function name and the @import
-keyword may themselves be escape-encoded and are still recognised.
+CSS text (style attributes and <style> blocks) is tokenized the way
+a browser tokenizes it (css_syntax.py, CSS Syntax 3): escapes are
+decoded once, so "url(\\6a avascript:...)" is caught as javascript:
+and escape-encoded function names / keywords are recognised, and
+comments are consumed between tokens, so url("https://evil"/**/)
+-- which Chromium fetches -- is refused. Comment-split keywords
+(u/**/rl(...), @im/**/port, url/**/(...)) fetch nothing in
+Chromium because a comment separates identifiers; they are still
+refused when the comment-joined target is external or unsafe, as
+defense in depth, while safe local targets pass.
 The template path is unchanged; the direct path is what makes a
 rebuild look like the original instead of a generic sketch.
 
@@ -38,6 +44,7 @@ from __future__ import annotations
 import html
 import re
 
+from .css_syntax import strip_css_comments, tokenize_css
 from .models import BRAND, GeneratedPage, LayoutDescription
 
 __all__ = ["generate_page", "generate_page_direct", "extract_html",
@@ -210,10 +217,17 @@ _SRCSET_ATTR = re.compile(
 # CSS url(...) in style attributes and <style> blocks: quoted,
 # single-quoted, or unquoted. The unquoted form stops at the first
 # ")", so "url(javascript:alert(1))" captures "javascript:alert(1"
-# — still enough for the scheme check to refuse it.
+# — still enough for the scheme check to refuse it. Comments may
+# sit between tokens (url("x"/**/) fetches in Chromium and slipped
+# past the follow-up-3 pattern, which demanded ")" right after
+# optional whitespace); the token scan below is the primary check
+# and this regex is kept as a backstop.
+_CSS_COMMENT = r"/\*.*?\*/"
 _CSS_URL = re.compile(
-    r"""url\s*\(\s*(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^)]*?))\s*\)""",
-    re.IGNORECASE)
+    r"""url\s*\(\s*(?:""" + _CSS_COMMENT + r"""\s*)*"""
+    r"""(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^)]*?))"""
+    r"""(?:\s|""" + _CSS_COMMENT + r""")*\)""",
+    re.IGNORECASE | re.DOTALL)
 
 # CSS @import: url(...) form, or a bare quoted string, with optional
 # whitespace or /* comments */ between the keyword and the URL and
@@ -223,7 +237,9 @@ _CSS_URL = re.compile(
 # is invalid CSS and is ignored by browsers, so it is ignored here.
 _CSS_IMPORT = re.compile(
     r"""@import(?:\s|/\*.*?\*/)*"""
-    r"""(?:url\s*\(\s*(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^)]*?))\s*\)"""
+    r"""(?:url\s*\(\s*(?:/\*.*?\*/\s*)*"""
+    r"""(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^)]*?))"""
+    r"""(?:\s|/\*.*?\*/)*\)"""
     r"""|"(?P<dq2>[^"]*)"|'(?P<sq2>[^']*)')""",
     re.IGNORECASE | re.DOTALL)
 
@@ -387,6 +403,50 @@ def _check_resource_url(attr, url, violations):
                                "never hotlinks"))
 
 
+def _scan_css_tokens(css_text, violations):
+    """Token-level CSS scan (css_syntax.tokenize_css, CSS Syntax 3).
+
+    This is the primary CSS check: it sees what a browser's
+    tokenizer sees. A url token's value, the string argument of a
+    url( function token, and the string / url / url( argument of an
+    @import at-keyword are checked as resource URLs. Comments
+    produce no token, so url("https://evil"/**/) is function +
+    string + ")" here and is refused (Chromium fetches it; the
+    follow-up-3 regex accepted it). Comment-split keywords --
+    u/**/rl(...), @im/**/port, url/**/(...) -- tokenize as separate
+    identifiers and fetch nothing in Chromium (verified against a
+    local probe server, Dec 17, 2026); the joined-comment scan in
+    scan_direct_violations refuses their external/unsafe forms as
+    defense in depth. Bad-url token values are checked too: a
+    browser fetches nothing for them, but "url(javascript:alert(1))"
+    is a bad-url token and refusing it is the safe direction the
+    earlier gates already took.
+    """
+    tokens = [t for t in tokenize_css(css_text)
+              if t.kind != "whitespace"]
+    for idx, token in enumerate(tokens):
+        if token.kind in ("url", "bad-url"):
+            _check_resource_url("css url()", token.value, violations)
+        elif token.kind == "function" and token.value.lower() == "url":
+            if idx + 1 < len(tokens) and tokens[idx + 1].kind == "string":
+                _check_resource_url("css url()", tokens[idx + 1].value,
+                                    violations)
+        elif (token.kind == "at-keyword"
+              and token.value.lower() == "import"):
+            if idx + 1 >= len(tokens):
+                continue
+            nxt = tokens[idx + 1]
+            if nxt.kind == "string":
+                _check_resource_url("css @import", nxt.value, violations)
+            elif nxt.kind in ("url", "bad-url"):
+                _check_resource_url("css @import", nxt.value, violations)
+            elif (nxt.kind == "function" and nxt.value.lower() == "url"
+                  and idx + 2 < len(tokens)
+                  and tokens[idx + 2].kind == "string"):
+                _check_resource_url("css @import",
+                                    tokens[idx + 2].value, violations)
+
+
 def _handler_view(decoded: str) -> str:
     """The decoded document with attribute values blanked out.
 
@@ -486,13 +546,31 @@ def scan_direct_violations(html_doc: str) -> list:
     # CSS escape, so resource URLs and meta-refresh URLs are NOT
     # CSS-decoded.
     for css_text in _css_segments(decoded):
-        normalized = _css_unescape(css_text)
-        for match in _CSS_URL.finditer(normalized):
-            _check_resource_url("css url()", _attr_value(match),
-                                violations)
-        for match in _CSS_IMPORT.finditer(normalized):
-            _check_resource_url("css @import", _attr_value(match),
-                                violations)
+        # Primary: tokenize as a browser does (comments consumed,
+        # escapes decoded once by the tokenizer itself -- do not
+        # pre-unescape, that would decode string escapes twice).
+        _scan_css_tokens(css_text, violations)
+        # Defense in depth: also scan with comments removed and
+        # the halves joined. Chromium does not fetch the
+        # comment-split forms u/**/rl(...), @im/**/port, or
+        # url/**/(...) -- a comment separates identifiers -- but
+        # refusing them when the joined target is external or
+        # unsafe costs nothing: safe local targets still pass, and
+        # no other CSS parser or future browser change can turn
+        # the split spelling into a fetch past these gates. Both
+        # orders are scanned so escape+comment combinations
+        # ("u/**/r\\6c(...)", "\\75/**/rl(...)") join up too.
+        joined = strip_css_comments(css_text)
+        _scan_css_tokens(joined, violations)
+        for normalized in (_css_unescape(css_text),
+                           _css_unescape(joined),
+                           strip_css_comments(_css_unescape(css_text))):
+            for match in _CSS_URL.finditer(normalized):
+                _check_resource_url("css url()", _attr_value(match),
+                                    violations)
+            for match in _CSS_IMPORT.finditer(normalized):
+                _check_resource_url("css @import", _attr_value(match),
+                                    violations)
     # Backstop: the whole-document url() scan from follow-up 2, run
     # on both the decoded text and the CSS-normalized text, for both
     # url() and @import. Segment extraction follows HTML attribute
@@ -506,7 +584,9 @@ def scan_direct_violations(html_doc: str) -> list:
     # normalized pass can also refuse a "url(...)" or "@import" in
     # visible text, a comment, or a non-style attribute — a
     # safe-direction false positive inherited from follow-up 2.
-    for haystack in (decoded, _css_unescape(decoded)):
+    for haystack in (decoded, _css_unescape(decoded),
+                     _css_unescape(strip_css_comments(decoded)),
+                     strip_css_comments(_css_unescape(decoded))):
         for match in _CSS_URL.finditer(haystack):
             _check_resource_url("css url()", _attr_value(match),
                                 violations)
@@ -539,7 +619,14 @@ def scan_direct_violations(html_doc: str) -> list:
         if (code, message) not in seen:
             seen.add((code, message))
             unique.append((code, message))
-    return unique
+    # The token scan and the regex backstop can report the same URL
+    # truncated differently ("javascript:alert" from a bad-url
+    # token vs "javascript:alert(1" from the regex): keep only the
+    # longest message per code when one is a prefix of another.
+    return [(code, message) for code, message in unique
+            if not any(other_code == code and other != message
+                       and other.startswith(message)
+                       for other_code, other in unique)]
 
 
 def _check_direct_html(html_doc: str) -> None:
